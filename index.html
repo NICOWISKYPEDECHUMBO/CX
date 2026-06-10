@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caixa Eletrônico Cartoon</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', 'Segoe UI', sans-serif; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(#87ceeb 0%, #a8d8ea 55%, #7cb342 55%, #689f38 100%);
+    overflow-x: hidden;
+    padding-bottom: 20px;
+  }
+
+  /* ===== CENA ===== */
+  .cena {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    height: 380px;
+    margin-top: 10px;
+  }
+
+  /* nuvens */
+  .nuvem { position: absolute; background: #fff; border-radius: 50px; opacity: .9; }
+  .nuvem::before, .nuvem::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+  .n1 { width: 70px; height: 24px; top: 30px; left: 60px; animation: flutua 6s ease-in-out infinite; }
+  .n1::before { width: 34px; height: 34px; top: -16px; left: 12px; }
+  .n1::after { width: 26px; height: 26px; top: -10px; left: 38px; }
+  .n2 { width: 90px; height: 28px; top: 60px; right: 70px; animation: flutua 8s ease-in-out infinite reverse; }
+  .n2::before { width: 40px; height: 40px; top: -18px; left: 14px; }
+  .n2::after { width: 30px; height: 30px; top: -12px; left: 46px; }
+  @keyframes flutua { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* sol */
+  .sol { position: absolute; top: 24px; right: 24px; width: 56px; height: 56px; background: #ffd54f; border-radius: 50%; box-shadow: 0 0 30px #ffe082; }
+
+  /* ===== CAIXA ELETRÔNICO ===== */
+  .atm {
+    position: absolute;
+    bottom: 0;
+    right: 60px;
+    width: 130px;
+    z-index: 2;
+  }
+  .atm-corpo {
+    background: linear-gradient(#37474f, #263238);
+    border-radius: 14px 14px 6px 6px;
+    padding: 12px;
+    box-shadow: 0 6px 0 #1a2327, 0 10px 16px rgba(0,0,0,.3);
+  }
+  .atm-tela {
+    background: #0d1b2a;
+    border: 3px solid #455a64;
+    border-radius: 8px;
+    height: 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 14px rgba(74,222,128,.25);
+  }
+  .atm-tela .lbl { color: #7dd3fc; font-size: 9px; letter-spacing: 1px; }
+  .atm-tela .val { color: #4ade80; font-size: 20px; font-weight: bold; font-family: 'Courier New', monospace; transition: transform .2s, color .2s; }
+  .atm-tela .val.up { color: #22c55e; transform: scale(1.2); }
+  .atm-tela .val.down { color: #f87171; transform: scale(.85); }
+  .atm-teclado { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; margin-top: 10px; }
+  .atm-teclado span { background: #607d8b; height: 12px; border-radius: 2px; }
+  .atm-slot { background: #111; height: 8px; border-radius: 3px; margin-top: 10px; position: relative; }
+  /* nota saindo/entrando no slot */
+  .nota {
+    position: absolute;
+    width: 40px; height: 20px;
+    background: linear-gradient(#66bb6a, #43a047);
+    border: 2px solid #2e7d32;
+    border-radius: 3px;
+    left: 50%; top: -4px;
+    transform: translateX(-50%) scale(0);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 10px; font-weight: bold;
+    z-index: 5;
+    opacity: 0;
+  }
+  .nota.sacar-anim { animation: notaSai 1s ease forwards; }
+  .nota.depositar-anim { animation: notaEntra 1s ease forwards; }
+  @keyframes notaSai {
+    0% { transform: translateX(-50%) translateY(0) scale(0); opacity: 0; }
+    30% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateX(-130%) translateY(20px) scale(1); opacity: 1; }
+  }
+  @keyframes notaEntra {
+    0% { transform: translateX(-130%) translateY(20px) scale(1); opacity: 1; }
+    70% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateX(-50%) translateY(0) scale(0); opacity: 0; }
+  }
+  .atm-base { width: 60%; height: 30px; background: #263238; margin: 0 auto; border-radius: 0 0 4px 4px; }
+
+  /* ===== BONECO ===== */
+  .boneco {
+    position: absolute;
+    bottom: 6px;
+    left: 30px;
+    width: 70px;
+    height: 130px;
+    z-index: 3;
+    transition: left 1.6s ease-in-out;
+  }
+  .boneco.andando .perna-e { animation: passoE .4s linear infinite; }
+  .boneco.andando .perna-d { animation: passoD .4s linear infinite; }
+  .boneco.andando .braco-e { animation: bracoE .4s linear infinite; }
+  .boneco.andando .braco-d { animation: bracoD .4s linear infinite; }
+
+  .cabeca { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 38px; height: 38px; background: #ffcc80; border-radius: 50%; border: 2px solid #e0a96d; z-index: 4; }
+  .cabeca::before, .cabeca::after { content:''; position: absolute; width: 6px; height: 6px; background: #333; border-radius: 50%; top: 16px; }
+  .cabeca::before { left: 9px; }
+  .cabeca::after { right: 9px; }
+  .boca { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 14px; height: 7px; border-bottom: 2px solid #333; border-radius: 0 0 8px 8px; }
+  .cabelo { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 40px; height: 16px; background: #5d4037; border-radius: 20px 20px 0 0; z-index: 5; }
+
+  .tronco { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); width: 32px; height: 44px; background: #42a5f5; border-radius: 10px 10px 6px 6px; border: 2px solid #1e88e5; z-index: 3; }
+
+  .braco { position: absolute; top: 40px; width: 9px; height: 36px; background: #ffcc80; border-radius: 6px; border: 2px solid #e0a96d; z-index: 2; transform-origin: top center; }
+  .braco-e { left: 13px; }
+  .braco-d { right: 13px; }
+
+  .perna { position: absolute; top: 78px; width: 11px; height: 38px; background: #455a64; border-radius: 5px; z-index: 2; transform-origin: top center; }
+  .perna-e { left: 21px; }
+  .perna-d { right: 21px; }
+  .pe { position: absolute; bottom: -4px; left: -2px; width: 16px; height: 8px; background: #212121; border-radius: 6px; }
+
+  @keyframes passoE { 0%,100%{transform:rotate(18deg);} 50%{transform:rotate(-18deg);} }
+  @keyframes passoD { 0%,100%{transform:rotate(-18deg);} 50%{transform:rotate(18deg);} }
+  @keyframes bracoE { 0%,100%{transform:rotate(-22deg);} 50%{transform:rotate(22deg);} }
+  @keyframes bracoD { 0%,100%{transform:rotate(22deg);} 50%{transform:rotate(-22deg);} }
+
+  /* balãozinho de fala */
+  .balao {
+    position: absolute;
+    top: -30px; left: 50%;
+    transform: translateX(-50%) scale(0);
+    background: #fff;
+    border: 2px solid #333;
+    border-radius: 12px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    transition: transform .25s;
+  }
+  .balao.show { transform: translateX(-50%) scale(1); }
+  .balao::after { content:''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #333; }
+
+  /* ===== PAINEL DE CONTROLE ===== */
+  .painel {
+    background: #fff;
+    width: 100%;
+    max-width: 600px;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    margin-top: 6px;
+  }
+  .saldo-info { text-align: center; margin-bottom: 14px; }
+  .saldo-info .t { font-size: 13px; color: #888; }
+  .saldo-info .s { font-size: 30px; font-weight: bold; color: #2e7d32; }
+  .input-row { margin-bottom: 12px; }
+  .input-row input {
+    width: 100%; padding: 14px; font-size: 18px; text-align: center;
+    border: 3px solid #cbd5e1; border-radius: 12px; outline: none;
+  }
+  .input-row input:focus { border-color: #42a5f5; }
+  .atalhos { display: flex; gap: 8px; margin-bottom: 12px; }
+  .atalhos button { flex: 1; padding: 10px; border: none; border-radius: 10px; background: #90a4ae; color: #fff; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .atalhos button:active { transform: scale(.94); }
+  .botoes { display: flex; gap: 12px; }
+  .botoes button {
+    flex: 1; padding: 16px; font-size: 17px; font-weight: bold; border: none;
+    border-radius: 14px; color: #fff; cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,.2);
+  }
+  .botoes button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+  .botoes button:disabled { opacity: .5; cursor: not-allowed; }
+  .depositar { background: #43a047; }
+  .sacar { background: #e53935; }
+  .msg { text-align: center; min-height: 20px; margin-top: 10px; font-weight: bold; font-size: 14px; }
+  .msg.erro { color: #e53935; }
+  .msg.ok { color: #43a047; }
+</style>
+</head>
+<body>
+  <div class="cena">
+    <div class="sol"></div>
+    <div class="nuvem n1"></div>
+    <div class="nuvem n2"></div>
+
+    <!-- Caixa eletrônico -->
+    <div class="atm">
+      <div class="atm-corpo">
+        <div class="atm-tela">
+          <div class="lbl">SALDO</div>
+          <div class="val" id="atmSaldo">R$ 0</div>
+        </div>
+        <div class="atm-teclado">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="atm-slot">
+          <div class="nota" id="nota">$</div>
+        </div>
+      </div>
+      <div class="atm-base"></div>
+    </div>
+
+    <!-- Boneco -->
+    <div class="boneco" id="boneco">
+      <div class="balao" id="balao">Oi!</div>
+      <div class="cabelo"></div>
+      <div class="cabeca"><div class="boca"></div></div>
+      <div class="tronco"></div>
+      <div class="braco braco-e"></div>
+      <div class="braco braco-d"></div>
+      <div class="perna perna-e"><div class="pe"></div></div>
+      <div class="perna perna-d"><div class="pe"></div></div>
+    </div>
+  </div>
+
+  <!-- Painel -->
+  <div class="painel">
+    <div class="saldo-info">
+      <div class="t">Saldo na conta</div>
+      <div class="s" id="saldoTxt">R$ 0,00</div>
+    </div>
+    <div class="input-row">
+      <input type="number" id="valor" placeholder="Quanto?" min="0" step="0.01">
+    </div>
+    <div class="atalhos">
+      <button onclick="atalho(20)">+20</button>
+      <button onclick="atalho(50)">+50</button>
+      <button onclick="atalho(100)">+100</button>
+      <button onclick="atalho(200)">+200</button>
+    </div>
+    <div class="botoes">
+      <button class="depositar" id="btnDep" onclick="iniciar('deposito')">Depositar</button>
+      <button class="sacar" id="btnSac" onclick="iniciar('saque')">Sacar</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <button onclick="zerar()" style="width:100%;margin-top:10px;padding:10px;border:none;border-radius:10px;background:#eceff1;color:#607d8b;font-weight:bold;cursor:pointer;font-size:13px;">Zerar saldo</button>
+  </div>
+
+<script>
+  const CHAVE = 'caixaCartoonSaldo';
+  let saldo = parseFloat(localStorage.getItem(CHAVE)) || 0;
+  let ocupado = false;
+
+  function salvar(){ localStorage.setItem(CHAVE, saldo); }
+
+  const boneco = document.getElementById('boneco');
+  const balao = document.getElementById('balao');
+  const nota = document.getElementById('nota');
+  const atmSaldo = document.getElementById('atmSaldo');
+  const saldoTxt = document.getElementById('saldoTxt');
+  const valorEl = document.getElementById('valor');
+  const msgEl = document.getElementById('msg');
+  const btnDep = document.getElementById('btnDep');
+  const btnSac = document.getElementById('btnSac');
+
+  const POS_INICIAL = 30;   // px da esquerda
+  const POS_CAIXA = 'calc(100% - 230px)'; // perto do caixa
+
+  function fmt(v){ return 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function fmtCurto(v){ return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+
+  function msg(t,tipo){ msgEl.textContent=t; msgEl.className='msg '+tipo; setTimeout(()=>{msgEl.textContent='';msgEl.className='msg';},3500); }
+
+  function falar(txt){
+    balao.textContent = txt;
+    balao.classList.add('show');
+    setTimeout(()=>balao.classList.remove('show'), 1400);
+  }
+
+  function atalho(v){ valorEl.value = (parseFloat(valorEl.value)||0)+v; }
+
+  function travar(estado){
+    ocupado = estado;
+    btnDep.disabled = estado;
+    btnSac.disabled = estado;
+  }
+
+  function iniciar(tipo){
+    if(ocupado) return;
+    const valor = parseFloat(valorEl.value);
+    if(!valor || valor<=0){ msg('Digite um valor válido','erro'); return; }
+    if(tipo==='saque' && valor>saldo){ msg('Saldo insuficiente!','erro'); falar('Não tem grana!'); return; }
+
+    travar(true);
+    // 1) boneco anda até o caixa
+    boneco.classList.add('andando');
+    boneco.style.left = POS_CAIXA;
+
+    setTimeout(()=>{
+      boneco.classList.remove('andando');
+      falar(tipo==='saque' ? 'Vou sacar!' : 'Vou depositar!');
+
+      // 2) animação da nota no caixa
+      setTimeout(()=>{
+        nota.classList.remove('sacar-anim','depositar-anim');
+        void nota.offsetWidth;
+        nota.classList.add(tipo==='saque' ? 'sacar-anim' : 'depositar-anim');
+
+        // 3) atualiza saldo no meio da animação da nota
+        setTimeout(()=>{
+          if(tipo==='deposito'){ saldo += valor; }
+          else { saldo -= valor; }
+          salvar();
+          atmSaldo.textContent = fmtCurto(saldo);
+          saldoTxt.textContent = fmt(saldo);
+          atmSaldo.classList.remove('up','down');
+          void atmSaldo.offsetWidth;
+          atmSaldo.classList.add(tipo==='deposito'?'up':'down');
+        }, 500);
+
+        // 4) boneco volta
+        setTimeout(()=>{
+          falar(tipo==='saque' ? 'Consegui!' : 'Prontinho!');
+          boneco.classList.add('andando');
+          boneco.style.left = POS_INICIAL+'px';
+          setTimeout(()=>{
+            boneco.classList.remove('andando');
+            travar(false);
+            msg(tipo==='saque'?'Saque realizado!':'Depósito realizado!','ok');
+            valorEl.value='';
+          }, 1600);
+        }, 1100);
+
+      }, 700);
+
+    }, 1600);
+  }
+
+  valorEl.addEventListener('keydown', e=>{ if(e.key==='Enter') iniciar('deposito'); });
+
+  function zerar(){
+    if(ocupado) return;
+    saldo = 0;
+    salvar();
+    atmSaldo.textContent = fmtCurto(saldo);
+    saldoTxt.textContent = fmt(saldo);
+    msg('Saldo zerado','ok');
+  }
+
+  // Mostra o saldo salvo assim que a página abre
+  atmSaldo.textContent = fmtCurto(saldo);
+  saldoTxt.textContent = fmt(saldo);
+</script>
+</body>
+</html>
